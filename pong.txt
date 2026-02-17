@@ -1,0 +1,122 @@
+var x = getWidth();
+var y = getHeight();
+var centerX = x / 2;
+var centerY = y / 2;
+var ball;
+var wall;
+var wallXIncrement = 10
+var wallYIncrement = 10
+var dx = -5;
+var dy = 5;
+
+var BALL_RADIUS = 10;
+var WALL_LENGTH = 60;
+var WALL_WIDTH = 5;
+var WALL_DISTANCE = 20;
+var BALL_SPEED = 20;
+
+function start(){
+    print("Press SPACE to start game.");
+    drawBall();
+    drawWall();
+    keyDownMethod(startGame);
+}
+
+function drawBall(){
+    ball = new Circle(BALL_RADIUS);
+    ball.setPosition(getWidth() / 3, centerY);
+    add(ball);
+}
+
+function drawWall(){
+    wall = new Rectangle(WALL_LENGTH, WALL_WIDTH);
+    wall.setPosition(centerX - WALL_LENGTH / 2, getHeight() - WALL_DISTANCE - WALL_WIDTH);
+    add(wall);
+}
+
+function moveWall(e){
+	if(e.keyCode == Keyboard.LEFT && wall.getX() > 0){
+		wall.move(-wallXIncrement, 0);
+	}
+	
+	if(e.keyCode == Keyboard.RIGHT && wall.getX() + WALL_LENGTH < x){
+		wall.move(wallXIncrement, 0);
+	}
+	
+	if(e.keyCode == Keyboard.UP && wall.getY() > y - WALL_DISTANCE * 1.5){
+		wall.move(0, -wallYIncrement);
+	}
+	
+	if(e.keyCode == Keyboard.DOWN && wall.getY() + WALL_WIDTH < y - WALL_DISTANCE / 2){
+		wall.move(0, wallYIncrement);
+	}
+}
+
+function startGame(e){
+	if(e.keyCode == Keyboard.SPACE){
+		setTimer(moveBall, BALL_SPEED);
+	    keyDownMethod(moveWall);
+	}
+}
+
+function moveBall(){
+    bounce();
+    ball.move(dx, dy);
+}
+
+function bounce(){
+    // if(ball.getY() + ball.getRadius() >) WORKING ON IT
+    // check wall
+	if(ball.getY() + ball.getRadius() >= wall.getY()){
+	    // flat surface reflect
+	    if(ball.getX() > wall.getX() && ball.getX() < wall.getX() + WALL_LENGTH){
+		    dy = -dy;
+		// left corner
+	   // } else if(ball.getX() + BALL_RADIUS / 2 <= wall.getX() && ball.getX() + BALL_RADIUS / 2 + 0.1 > wall.getX()){
+	   //     dy = -dy
+	   //     dx = -dx
+	   // // right corner
+	   // } else if(ball.getX() - BALL_RADIUS / 2 >= wall.getX() + WALL_LENGTH && ball.getX() - BALL_RADIUS / 2 - 0.1 < wall.getX() + WALL_LENGTH){
+	   //     dy = -dy
+	   //     dx = -dx
+	    }
+	}
+	// check left
+	if(ball.getX() - ball.getRadius() <= 0){
+		dx = -dx;
+	}
+	// check right
+	if(ball.getX() + ball.getRadius() >= x){
+		dx = -dx;
+	}
+	// check top
+	if(ball.getY() - ball.getRadius() <= 0){
+		dy = -dy;
+	}
+}
+
+// fix bug: ball get stuck in wall if wall goes up and hit the ball when timed perfectly
+
+// make the position of ball spawn random (within a certain range)
+// make the balls start direction random (towards bottom left or bottom right)
+
+// slowly increase speed of ball OR set ball speed
+// solved: change dx or BALL_SPEED value manually
+
+// wall corner bounces ball diagonally
+// for left corner: if ball.getX() + BALL_RADIUS / 2 is less than wall.getX(), then add to the bounce
+// for right corner: if ball.getX() - BALL_RADIUS / 2 is less than wall.getX() + WALL_LENGTH, then add to the bounce
+
+// get the negative of whatever the angle was when it bounced
+
+// momentum of wall slows/accelerates ball speed
+// if the ball hits the wall while the wall is moving (check if the wall has moved or not the frame before the ball hits the wall using the balls diameter and walls length)
+// the ball will add a fraction (dx / 2) of the dx (wall increment) to its reflection/bounce
+
+// easy normal hard modes, easy is 9 bricks, normal 16, hard 25
+
+// to check if the ball has hit a brick
+// left side: if ball.getX() - BALL_RADIUS is more than brick.getX()
+// right side: if ball.getX() + BALL_RADIUS is less than brick.getX() + BRICK_LENGTH
+// AND ball.getY() - BALL_RADIUS is smaller or equal to brick.getY + BRICK_WIDTH
+// then remove brick
